@@ -1,6 +1,6 @@
 # E-commerce — Projeto 4
 
-Este é o e-commerce do Projeto 3 já resolvido: API e PostgreSQL em containers, com a rota `GET /orders/:id`. Ele é o ponto de partida deste trabalho. Se você fez o Projeto 3, pode usar o seu código.
+Este é o projeto 4 já resolvido pelo aluno João Paulo Bastos dos Santos.
 
 ## Como rodar
 
@@ -20,6 +20,14 @@ curl -X POST http://localhost:3000/orders \
   "paymentMethod": "pix"
 }'
 ```
+
+Para acessar os E-mails processados pelos workers, use:
+
+``` bash
+docker compose -f logs worker
+```
+
+**!** O projeto anterior retornava o previewURL diretamente na API. Esse não é mais o comportamento desta nova versão, agora o resultado fica nas mãos dos workers. Por isso a saída da API não tem mais previewURL.
 
 ---
 
