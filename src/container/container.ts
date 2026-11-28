@@ -1,6 +1,7 @@
 import { Container } from 'inversify';
 import { PrismaClient } from '@prisma/client';
 import { TYPES } from './types';
+import { createClient, RedisClientType } from 'redis';
 import { IProductRepository } from '../repositories/IProductRepository';
 import { IOrderRepository } from '../repositories/IOrderRepository';
 import { PrismaProductRepository } from '../repositories/PrismaProductRepository';
@@ -17,6 +18,9 @@ import { PaymentMethodRegistry } from '../payments/PaymentMethodRegistry';
 import { NotificationService } from '../services/NotificationService';
 import { OrderService } from '../services/OrderService';
 import { OrderController } from '../controllers/OrderController';
+import { IOrderQueue } from '../queue/IOrderQueue';
+import { RedisOrderQueue } from '../queue/RedisOrderQueue';
+import logger from "../lib/logger";
 
 const isTest = process.env.APP_ENV === 'test';
 
@@ -24,6 +28,12 @@ export const container = new Container();
 
 container.bind<PrismaClient>(TYPES.Prisma).toConstantValue(new PrismaClient());
 container.bind<IProductRepository>(TYPES.ProductRepository).to(PrismaProductRepository).inSingletonScope();
+
+const redisClient: RedisClientType = createClient({ url: process.env.REDIS_URL })
+container.bind<RedisClientType>(TYPES.Redis).toConstantValue(redisClient);
+container.bind<IOrderQueue>(TYPES.OrderQueue).to(RedisOrderQueue).inSingletonScope();
+redisClient.on('error', logger.error);
+
 
 if (isTest) {
   container.bind<IOrderRepository>(TYPES.OrderRepository).to(InMemoryOrderRepository).inSingletonScope();
